@@ -37,9 +37,9 @@ export function PiecePage() {
           <p className="pp-kind">{piece.kind}</p>
           <p className="pp-note">{piece.note}</p>
           <dl className="pp-specs">
-            <div><dt>Carat</dt><dd>To be confirmed</dd></div>
-            <div><dt>Metal</dt><dd>To be confirmed</dd></div>
-            <div><dt>Certificate</dt><dd>To be confirmed</dd></div>
+            <div><dt>Carat</dt><dd>{piece.carat}</dd></div>
+            <div><dt>Metal</dt><dd>{piece.metal}</dd></div>
+            <div><dt>Certificate</dt><dd>Papers supplied with the stone</dd></div>
             <div><dt>Price</dt><dd>On request</dd></div>
           </dl>
           <div className="acts col">

@@ -32,9 +32,9 @@ export function Footer({ tone, onAsk }: Props) {
         body: JSON.stringify({ email: value }),
       });
       const payload = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-      if (!response.ok || payload?.ok === false) {
+      if (!response.ok || payload?.ok !== true) {
         setStatus("error");
-        setNote(payload?.error || "Subscription could not be completed. Please try again.");
+        setNote(payload?.error || "That could not be saved from this page. Message Lotus on WhatsApp and we will add you.");
         return;
       }
       setStatus("ok");

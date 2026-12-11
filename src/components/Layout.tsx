@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Elara } from "./Elara";
 import { ElaraProvider, useElara } from "./elara-context";
 import { Footer } from "./Footer";
@@ -11,6 +11,7 @@ function Shell() {
   const [shrunk, setShrunk] = useState(false);
   const [menu, setMenu] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const { setOpen } = useElara();
   useMotion();
   useEffect(() => {
@@ -74,7 +75,22 @@ function Shell() {
           <NavLink className={({ isActive }) => (isActive ? "on" : "")} to="/earrings">Earrings</NavLink>
           <NavLink className={({ isActive }) => (isActive ? "on" : "")} to="/collection">Collection</NavLink>
         </nav>
-        <NavLink className="hd-brand" to="/" aria-label="Lotus, home">
+        <NavLink
+          className="hd-brand"
+          to="/"
+          aria-label="Lotus, home"
+          onClick={(event) => {
+            setMenu(false);
+            if (location.pathname !== "/") return;
+            event.preventDefault();
+            if (location.hash) navigate("/", { replace: true });
+            const root = document.documentElement;
+            const previous = root.style.scrollBehavior;
+            root.style.scrollBehavior = "auto";
+            window.scrollTo(0, 0);
+            root.style.scrollBehavior = previous;
+          }}
+        >
           <Mark />
           <span>LOTUS</span>
         </NavLink>

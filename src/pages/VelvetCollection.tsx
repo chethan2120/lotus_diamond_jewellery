@@ -142,8 +142,8 @@ export function VelvetCollection() {
           <p className="sv-kind">{piece.kind}</p>
           <p>{piece.note}</p>
           <dl>
-            <div><dt>Carat</dt><dd>To be confirmed</dd></div>
-            <div><dt>Metal</dt><dd>To be confirmed</dd></div>
+            <div><dt>Carat</dt><dd>{piece.carat}</dd></div>
+            <div><dt>Metal</dt><dd>{piece.metal}</dd></div>
           </dl>
           {view === "turn" && !showingFilm && <p className="sv-note">Drag to turn. {piece.id === "01" ? `${total} angles in the Radiant Solitaire sheets.` : "This piece uses the single angle sheet in the archive, not 48 angles at four heights."}</p>}
           {showingFilm && <p className="sv-note">{film[filmAt].title}. {film[filmAt].text}</p>}

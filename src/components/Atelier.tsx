@@ -128,8 +128,8 @@ export function Atelier() {
         <p className="atelier-kind">{piece.kind}</p>
         <p>{piece.note}</p>
         <dl>
-          <div><dt>Carat</dt><dd>To be confirmed</dd></div>
-          <div><dt>Metal</dt><dd>To be confirmed</dd></div>
+          <div><dt>Carat</dt><dd>{piece.carat}</dd></div>
+          <div><dt>Metal</dt><dd>{piece.metal}</dd></div>
         </dl>
         <Link className="atelier-link" to={`/piece/${piece.id}`}>Discover this piece</Link>
       </aside>

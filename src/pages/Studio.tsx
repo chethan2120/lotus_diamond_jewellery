@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { pieceById } from "../data";
 import { Mark } from "../components/Mark";
 
 type StudioPiece = {
@@ -38,6 +39,7 @@ export function Studio() {
   const [angle, setAngle] = useState(0);
   const [assembly, setAssembly] = useState(turns.length - 1);
   const [playing, setPlaying] = useState(false);
+  const specs = pieceById(piece.id);
   const [zoom, setZoom] = useState(1);
   const drag = useRef<{ x: number; angle: number } | null>(null);
 
@@ -100,8 +102,8 @@ export function Studio() {
         <h1>{piece.name}</h1>
         <p className="studio-kind">{piece.kind}</p>
         <dl>
-          <div><dt>Carat</dt><dd>To be confirmed</dd></div>
-          <div><dt>Metal</dt><dd>To be confirmed</dd></div>
+          <div><dt>Carat</dt><dd>{specs?.carat}</dd></div>
+          <div><dt>Metal</dt><dd>{specs?.metal}</dd></div>
         </dl>
         <p className="studio-note">Drag to turn the rendered views. This is a sequence of studio renders, not a live 3D mesh.</p>
       </aside>
