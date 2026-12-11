@@ -176,6 +176,7 @@ export class JewelViewer {
   private pointer = 0;
   private idle = 0;
   private raf = 0;
+  private last = 0;
   private dead = false;
   private envMap: THREE.Texture;
   private plate: THREE.Mesh;
@@ -469,8 +470,11 @@ export class JewelViewer {
   private frame = () => {
     if (this.dead) return;
     this.raf = requestAnimationFrame(this.frame);
+    const now = performance.now();
+    const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0;
+    this.last = now;
     if (!this.active) return;
-    if (this.auto && !this.dragging && this.shot === "turn") this.spin += 0.09;
+    if (this.auto && !this.dragging && this.shot === "turn") this.spin += dt * 8;
     this.paint();
     this.applyPose(false);
     this.camera.position.lerp(this.desired, 0.08);

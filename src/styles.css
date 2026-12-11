@@ -17,7 +17,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: auto; }
 html, body { margin: 0; background: var(--ivory); color: var(--text); }
 body {
   font: 400 16px/1.7 var(--sans);

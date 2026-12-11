@@ -1,26 +1,43 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Elara } from "./Elara";
 import { ElaraProvider, useElara } from "./elara-context";
 import { Footer } from "./Footer";
 import { Mark } from "./Mark";
+import { pieces, collections } from "../data";
 import { useMotion } from "./useMotion";
+
+const drops = [
+  { key: "rings" as const, to: "/rings", label: "Rings", line: collections.rings.line, all: "View all rings" },
+  { key: "bands" as const, to: "/bands", label: "Bands", line: collections.bands.line, all: "View all bands" },
+  { key: "earrings" as const, to: "/earrings", label: "Earrings", line: collections.earrings.line, all: "View all earrings" },
+];
 
 function Shell() {
   const [dark, setDark] = useState(false);
   const [shrunk, setShrunk] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [drop, setDrop] = useState<(typeof drops)[number]["key"] | null>(null);
+  const closeDrop = useRef(0);
+  const cancelClose = () => window.clearTimeout(closeDrop.current);
+  const armClose = () => {
+    cancelClose();
+    closeDrop.current = window.setTimeout(() => setDrop(null), 320);
+  };
   const location = useLocation();
   const navigate = useNavigate();
   const { setOpen } = useElara();
   useMotion();
   useEffect(() => {
     document.documentElement.classList.add("white");
+    return () => cancelClose();
   }, []);
   const creamFooter = location.pathname === "/white" || location.pathname !== "/" && location.pathname !== "/velvet";
 
   useEffect(() => {
     setMenu(false);
+    setDrop(null);
+    cancelClose();
     if (location.hash) {
       const node = document.querySelector(location.hash);
       if (node) {
@@ -69,10 +86,51 @@ function Shell() {
           <span />
           <b>{menu ? "Close" : "Menu"}</b>
         </button>
-        <nav className="hd-l" aria-label="Collections">
-          <NavLink className={({ isActive }) => (isActive ? "on" : "")} to="/rings">Rings</NavLink>
-          <NavLink className={({ isActive }) => (isActive ? "on" : "")} to="/bands">Bands</NavLink>
-          <NavLink className={({ isActive }) => (isActive ? "on" : "")} to="/earrings">Earrings</NavLink>
+        <nav className="hd-l" aria-label="Collections" onMouseEnter={cancelClose} onMouseLeave={armClose}>
+          {drops.map((item) => {
+            const listed = pieces.filter((piece) => piece.type === collections[item.key].type);
+            const open = drop === item.key;
+            return (
+              <div key={item.key} className={`hd-item ${open ? "open" : ""}`}>
+                <NavLink
+                  className={({ isActive }) => (isActive ? "on" : "")}
+                  to={item.to}
+                  aria-expanded={open}
+                  onMouseEnter={() => setDrop(item.key)}
+                  onFocus={() => setDrop(item.key)}
+                  onClick={() => setDrop(null)}
+                >
+                  {item.label}
+                </NavLink>
+                {open && (
+                  <div className="hd-panel" role="region" aria-label={item.label} onMouseEnter={cancelClose}>
+                    <div className="hd-panel-copy">
+                      <h2>{item.label}</h2>
+                      <p>{item.line}</p>
+                      <ul>
+                        {listed.map((piece) => (
+                          <li key={piece.id}>
+                            <NavLink to={`/piece/${piece.id}`} onClick={() => setDrop(null)}>{piece.name}</NavLink>
+                          </li>
+                        ))}
+                      </ul>
+                      <NavLink className="hd-panel-all" to={item.to} onClick={() => setDrop(null)}>{item.all}</NavLink>
+                    </div>
+                    <ul className="hd-panel-pics">
+                      {listed.slice(0, 4).map((piece) => (
+                        <li key={piece.id}>
+                          <NavLink to={`/piece/${piece.id}`} onClick={() => setDrop(null)}>
+                            <span><img src={piece.hero} alt="" /></span>
+                            {piece.name}
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            );
+          })}
           <NavLink className={({ isActive }) => (isActive ? "on" : "")} to="/collection">Collection</NavLink>
         </nav>
         <NavLink

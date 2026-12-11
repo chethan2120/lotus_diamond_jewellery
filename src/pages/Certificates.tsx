@@ -74,6 +74,17 @@ export function Certificates() {
         </div>
       </section>
 
+      <section className="cert-story" aria-labelledby="story-h">
+        <div className="cert-story-copy" data-reveal>
+          <h2 id="story-h">Every Stone Has a Story</h2>
+          <p>Every diamond has its own story. Discover the details, quality and documentation behind every Lotus creation.</p>
+          <a href="#certification">Explore Your Certificate</a>
+        </div>
+        <figure data-reveal="right">
+          <img src="/images/campaign/cert-still.jpg" alt="A diamond ring beside the papers that record its cut, colour, clarity and carat" />
+        </figure>
+      </section>
+
       <section className="cert-row" id="care" aria-labelledby="care-h">
         <img data-reveal="left" src="/images/campaign/consult-silk.jpg" alt="A pear diamond pendant resting on cream silk" />
         <div data-reveal>

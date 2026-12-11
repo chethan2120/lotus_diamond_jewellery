@@ -39,13 +39,20 @@ export function useMotion() {
         if (node.getBoundingClientRect().top < window.innerHeight * 1.1) reveal(node);
       });
     }, 700);
+    const parallax = document.querySelectorAll<HTMLElement>("[data-parallax]");
+    if (!parallax.length) {
+      return () => {
+        seen.disconnect();
+        window.clearTimeout(safety);
+      };
+    }
     const narrow = window.matchMedia("(max-width: 800px)").matches;
     let frame = 0;
     const onScroll = () => {
       if (narrow) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((node) => {
+        parallax.forEach((node) => {
           const rect = node.getBoundingClientRect();
           if (rect.bottom < 0 || rect.top > window.innerHeight) return;
           const speed = Number(node.dataset.parallax || "0.08");
