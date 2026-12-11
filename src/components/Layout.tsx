@@ -20,10 +20,6 @@ function Shell() {
   const [drop, setDrop] = useState<(typeof drops)[number]["key"] | null>(null);
   const closeDrop = useRef(0);
   const cancelClose = () => window.clearTimeout(closeDrop.current);
-  const armClose = () => {
-    cancelClose();
-    closeDrop.current = window.setTimeout(() => setDrop(null), 320);
-  };
   const location = useLocation();
   const navigate = useNavigate();
   const { setOpen } = useElara();
@@ -32,6 +28,32 @@ function Shell() {
     document.documentElement.classList.add("white");
     return () => cancelClose();
   }, []);
+  useEffect(() => {
+    if (!drop) return;
+    const overMenu = (x: number, y: number) => {
+      const nav = document.querySelector(".hd-l")?.getBoundingClientRect();
+      const panel = document.querySelector(".hd-panel")?.getBoundingClientRect();
+      if (nav && x >= nav.left - 20 && x <= nav.right + 28 && y >= nav.top - 12 && y <= nav.bottom + 40) return true;
+      if (panel && x >= panel.left - 16 && x <= panel.right + 16 && y >= panel.top - 56 && y <= panel.bottom + 20) return true;
+      return false;
+    };
+    const scheduleClose = () => {
+      cancelClose();
+      closeDrop.current = window.setTimeout(() => setDrop(null), 260);
+    };
+    const onPoint = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      if (overMenu(event.clientX, event.clientY)) cancelClose();
+      else scheduleClose();
+    };
+    document.addEventListener("pointermove", onPoint);
+    document.documentElement.addEventListener("pointerleave", scheduleClose);
+    return () => {
+      document.removeEventListener("pointermove", onPoint);
+      document.documentElement.removeEventListener("pointerleave", scheduleClose);
+      cancelClose();
+    };
+  }, [drop]);
   const creamFooter = location.pathname === "/white" || location.pathname !== "/" && location.pathname !== "/velvet";
 
   useEffect(() => {
@@ -86,7 +108,7 @@ function Shell() {
           <span />
           <b>{menu ? "Close" : "Menu"}</b>
         </button>
-        <nav className="hd-l" aria-label="Collections" onMouseEnter={cancelClose} onMouseLeave={armClose}>
+        <nav className="hd-l" aria-label="Collections">
           {drops.map((item) => {
             const listed = pieces.filter((piece) => piece.type === collections[item.key].type);
             const open = drop === item.key;
@@ -103,7 +125,7 @@ function Shell() {
                   {item.label}
                 </NavLink>
                 {open && (
-                  <div className="hd-panel" role="region" aria-label={item.label} onMouseEnter={cancelClose}>
+                  <div className="hd-panel" role="region" aria-label={item.label}>
                     <div className="hd-panel-copy">
                       <h2>{item.label}</h2>
                       <p>{item.line}</p>
@@ -131,7 +153,7 @@ function Shell() {
               </div>
             );
           })}
-          <NavLink className={({ isActive }) => (isActive ? "on" : "")} to="/collection">Collection</NavLink>
+          <NavLink className={({ isActive }) => (isActive ? "on" : "")} to="/collection" onMouseEnter={() => setDrop(null)}>Collection</NavLink>
         </nav>
         <NavLink
           className="hd-brand"

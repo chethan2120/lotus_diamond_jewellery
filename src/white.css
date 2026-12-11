@@ -114,8 +114,8 @@ html.white .hd-panel::before {
   position: absolute;
   left: 0;
   right: 0;
-  top: -48px;
-  height: 48px;
+  top: -36px;
+  height: 36px;
 }
 html.white .hd-l .hd-panel a {
   color: #1b1816;
