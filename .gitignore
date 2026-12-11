@@ -1,0 +1,8 @@
+node_modules
+dist
+_ref
+_shots
+data
+.DS_Store
+.env
+.env.local

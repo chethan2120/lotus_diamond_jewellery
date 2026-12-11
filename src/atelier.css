@@ -1,0 +1,104 @@
+.atelier {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 260px;
+  grid-template-rows: minmax(420px, 1fr) auto;
+  gap: 8px 12px;
+  padding: 28px 28px 18px;
+  background: #14110e url("/archive/public/images/textures/velvet-background.webp") center/cover;
+  color: #f3efe9;
+  overflow: hidden;
+}
+.atelier-white { background: #e4d8c8; color: #1b1816; }
+.atelier-list { grid-row: 1; overflow: auto; padding-top: 8px; }
+.atelier-list > p { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.7; }
+.atelier-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid rgba(243, 239, 233, 0.22);
+  background: transparent;
+  color: inherit;
+  padding: 10px 0;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.atelier-white .atelier-list button { border-bottom-color: rgba(27, 24, 22, 0.15); }
+.atelier-list button.on { background: #f3efe9; color: #141210; padding-left: 8px; }
+.atelier-white .atelier-list button.on { background: #1b1816; color: #f3efe9; }
+.atelier-stage { grid-row: 1; display: grid; place-items: center; min-height: 0; overflow: hidden; touch-action: none; }
+.atelier-stage .turn { width: min(540px, 86%); aspect-ratio: 1; }
+.atelier-stage .turn canvas,
+.atelier-stage .film-frame {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 48%;
+  width: 88%;
+  height: 88%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  transform: translate(-50%, -50%) scale(var(--zoom, 1));
+  transform-origin: center center;
+  transition: transform 0.22s var(--ease);
+}
+.atelier-info { grid-row: 1; padding: 12px 8px 0 0; overflow: auto; }
+.atelier-kicker { margin: 0; letter-spacing: 0.2em; text-transform: uppercase; font-size: 11px; opacity: 0.7; }
+.atelier-info h2 { margin: 8px 0 0; font-size: clamp(36px, 3vw, 52px); color: inherit; text-transform: uppercase; }
+.atelier-kind { margin: 8px 0 0; opacity: 0.8; }
+.atelier-info > p { margin: 14px 0 0; max-width: 26em; font-size: 14px; }
+.atelier-info dl { margin: 16px 0; }
+.atelier-info dt { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.65; }
+.atelier-info dd { margin: 2px 0 10px; }
+.atelier-link { color: inherit; letter-spacing: 0.12em; text-transform: uppercase; font-size: 12px; }
+.atelier-controls {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  justify-content: center;
+  align-items: center;
+  padding-top: 6px;
+}
+.atelier-controls fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 8px; align-items: center; }
+.atelier-controls legend { margin-right: 4px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+.atelier-controls button {
+  border: 1px solid rgba(243, 239, 233, 0.45);
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 7px 12px;
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.atelier-white .atelier-controls button { border-color: rgba(27, 24, 22, 0.28); }
+.atelier-controls button.on { background: #f3efe9; color: #141210; }
+.atelier-white .atelier-controls button.on { background: #1b1816; color: #f3efe9; }
+.atelier-controls button:disabled { opacity: 0.35; cursor: default; }
+.atelier-assembly { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+.atelier-assembly.off { opacity: 0.4; }
+.atelier-assembly input { width: 120px; }
+
+@media (max-width: 900px) {
+  .atelier { grid-template-columns: 1fr; grid-template-rows: auto; min-height: 0; padding: 24px 16px 20px; }
+  .atelier-list,
+  .atelier-stage,
+  .atelier-info,
+  .atelier-controls { grid-column: 1; grid-row: auto; }
+  .atelier-list { max-height: 132px; }
+  .atelier-list > div, .atelier-list { display: flex; gap: 0; }
+  .atelier-list > p { display: none; }
+  .atelier-list button { width: auto; white-space: nowrap; border-bottom: 0; padding: 8px 12px; }
+  .atelier-stage { min-height: min(78vw, 440px); }
+  .atelier-stage .turn { width: min(420px, 100%); }
+  .atelier-info { padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atelier-stage { transition: none; }
+}
