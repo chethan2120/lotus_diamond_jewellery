@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Atelier } from "../components/Atelier";
 import { ConsultForm } from "../components/ConsultForm";
 import { Fabric } from "../components/Fabric";
 import { Turntable } from "../components/Turntable";
 import { pieces } from "../data";
+
+const Atelier = lazy(() => import("../components/Atelier").then((mod) => ({ default: mod.Atelier })));
 
 const selectedIds = ["01", "04", "02", "10", "08", "13"];
 const selected = selectedIds.map((id) => pieces.find((piece) => piece.id === id)!);
@@ -238,72 +239,27 @@ function BandSpread() {
   );
 }
 
-function SilkRing() {
-  const box = useRef<HTMLDivElement>(null);
-  const hold = useRef(false);
-  const frameRef = useRef(6);
-  const [frame, setFrame] = useState(6);
-  const [total, setTotal] = useState(48);
+function AtelierGate() {
+  const slot = useRef<HTMLDivElement>(null);
+  const [show, setShow] = useState(false);
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const node = box.current;
-    let raf = 0;
-    let last = performance.now();
-    let cursor = frameRef.current;
-    let live = !reduce.matches;
-    const tick = (now: number) => {
-      const count = total || 48;
-      if (live && !hold.current) {
-        cursor = (cursor + ((now - last) / 1000) * (count / 8)) % count;
-        const next = Math.floor(cursor);
-        if (next !== frameRef.current) {
-          frameRef.current = next;
-          setFrame(next);
-        }
-      } else {
-        cursor = frameRef.current;
-      }
-      last = now;
-      raf = requestAnimationFrame(tick);
-    };
-    const watch = node
-      ? new IntersectionObserver(([entry]) => {
-          live = entry.isIntersecting && !reduce.matches && document.visibilityState === "visible";
-        }, { threshold: 0.08 })
-      : null;
-    if (node && watch) watch.observe(node);
-    const onVis = () => {
-      const shown = node ? node.getBoundingClientRect().bottom > 0 && node.getBoundingClientRect().top < window.innerHeight : true;
-      live = shown && document.visibilityState === "visible" && !reduce.matches;
-    };
-    document.addEventListener("visibilitychange", onVis);
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      watch?.disconnect();
-      document.removeEventListener("visibilitychange", onVis);
-    };
-  }, [total]);
+    const node = slot.current;
+    if (!node) return;
+    const watch = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setShow(true);
+      watch.disconnect();
+    }, { rootMargin: "240px 0px" });
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, []);
 
+  if (!show) return <div className="atelier-slot" ref={slot} />;
   return (
-    <div className="hero-ring" ref={box}>
-      <Turntable
-        pieceId="01"
-        frame={frame}
-        clear
-        fit
-        label="Radiant Solitaire. Drag to turn the ring."
-        onFrame={(next) => {
-          frameRef.current = next;
-          setFrame(next);
-        }}
-        onHold={(holding) => {
-          hold.current = holding;
-        }}
-        onReady={setTotal}
-      />
-    </div>
+    <Suspense fallback={<div className="atelier-slot" />}>
+      <Atelier />
+    </Suspense>
   );
 }
 
@@ -354,7 +310,9 @@ export function Home() {
             </li>
           </ul>
         </div>
-        <SilkRing />
+        <div className="hero-ring">
+          <Turntable pieceId="01" spin clear fit label="Radiant Solitaire. Drag to turn the ring." />
+        </div>
       </section>
 
       <section className="say" aria-label="About Lotus">
@@ -378,7 +336,7 @@ export function Home() {
         </ul>
       </section>
 
-      <Atelier />
+      <AtelierGate />
 
       <Selected />
 

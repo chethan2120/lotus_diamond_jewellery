@@ -18,13 +18,13 @@ function category(piece: Piece): Exclude<Group, "All"> {
 export function Showroom() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewerRef = useRef<JewelViewer | null>(null);
-  const zoomRef = useRef(0.42);
+  const zoomRef = useRef(0);
   const [group, setGroup] = useState<Group>("All");
   const [piece, setPiece] = useState<Piece>(pieces[0]);
   const [studio, setStudio] = useState<StudioName>("studio");
   const [cushion, setCushion] = useState<CushionName>("velvet");
   const [angle, setAngle] = useState<AngleName>("front");
-  const [zoom, setZoom] = useState(0.42);
+  const [zoom, setZoom] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [menu, setMenu] = useState(false);
 
@@ -57,7 +57,7 @@ export function Showroom() {
     reduced.addEventListener("change", onReduce);
     const watch = new ResizeObserver(() => viewer?.resize());
     watch.observe(canvas);
-    const seen = new IntersectionObserver(([entry]) => viewer?.setActive(entry.isIntersecting), { threshold: 0.05 });
+    const seen = new IntersectionObserver(([entry]) => viewer?.setActive(entry.isIntersecting), { rootMargin: "160px 0px", threshold: 0 });
     seen.observe(canvas);
     return () => {
       reduced.removeEventListener("change", onReduce);
@@ -177,7 +177,7 @@ export function Showroom() {
           ))}
         </div>
         <div className="room-zoom">
-          <button type="button" aria-label="Zoom out" onClick={() => changeZoom(zoomRef.current - 0.08)}>−</button>
+          <button type="button" aria-label="Zoom out" onClick={() => changeZoom(zoomRef.current - 0.25)}>−</button>
           <input
             type="range"
             min={0}
@@ -188,7 +188,7 @@ export function Showroom() {
             tabIndex={-1}
             readOnly
           />
-          <button type="button" aria-label="Zoom in" onClick={() => changeZoom(zoomRef.current + 0.08)}>+</button>
+          <button type="button" aria-label="Zoom in" onClick={() => changeZoom(zoomRef.current + 0.25)}>+</button>
           <button
             type="button"
             onClick={() => {

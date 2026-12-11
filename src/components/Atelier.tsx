@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Cutout } from "./Cutout";
 import { Turntable } from "./Turntable";
@@ -29,52 +29,16 @@ function groupOf(piece: Piece) {
 }
 
 export function Atelier() {
-  const section = useRef<HTMLElement>(null);
-  const [live, setLive] = useState(false);
   const [studio, setStudio] = useState<"velvet" | "white">("velvet");
   const [pillow, setPillow] = useState<"black" | "white">("black");
   const [view, setView] = useState<"front" | "side" | "turn">("turn");
   const [piece, setPiece] = useState<Piece>(pieces[0]);
-  const [frame, setFrame] = useState(6);
-  const [total, setTotal] = useState(48);
-  const [holding, setHolding] = useState(false);
   const [zoom, setZoom] = useState(1);
-  const cursor = useRef(6);
   const pillowSrc = pillow === "white" ? "/images/pillow/white.webp" : "/images/pillow/black.webp";
-
-  useEffect(() => {
-    const node = section.current;
-    if (!node) return;
-    const watch = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setLive(true);
-    }, { rootMargin: "400px 0px" });
-    watch.observe(node);
-    return () => watch.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!live || holding || view !== "turn") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const count = total || 48;
-      cursor.current = (cursor.current + ((now - last) / 1000) * (count / 9)) % count;
-      last = now;
-      const next = Math.floor(cursor.current);
-      setFrame((current) => (current === next ? current : next));
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [live, holding, view, total]);
 
   const choose = (next: Piece) => {
     setPiece(next);
-    cursor.current = 4;
-    setFrame(4);
     setView("turn");
-    setHolding(false);
   };
 
   const zoomBy = (delta: number) => {
@@ -82,7 +46,7 @@ export function Atelier() {
   };
 
   return (
-    <section className={`atelier atelier-${studio}`} ref={section} aria-labelledby="atelier-h">
+    <section className={`atelier atelier-${studio}`} aria-labelledby="atelier-h">
       <aside className="atelier-list">
         <p>Pieces</p>
         <div>
@@ -95,22 +59,16 @@ export function Atelier() {
       </aside>
 
       <div className="atelier-stage" style={{ ["--zoom" as string]: zoom }}>
-        {live && view === "turn" ? (
+        {view === "turn" ? (
           <Turntable
-            key={`${piece.id}-${pillow}`}
+            key={piece.id}
             pieceId={piece.id}
-            frame={frame}
+            spin
             clear
             pillow
             pillowSrc={pillowSrc}
             fit
             label={`${piece.name}. Drag to turn.`}
-            onHold={setHolding}
-            onFrame={(next) => {
-              cursor.current = next;
-              setFrame(next);
-            }}
-            onReady={setTotal}
           />
         ) : (
           <Cutout
@@ -147,9 +105,9 @@ export function Atelier() {
         </fieldset>
         <fieldset>
           <legend>View</legend>
-          <button type="button" className={view === "front" ? "on" : ""} onClick={() => { setHolding(false); setView("front"); }}>Front</button>
-          <button type="button" className={view === "side" ? "on" : ""} onClick={() => { setHolding(false); setView("side"); }}>Side</button>
-          <button type="button" className={view === "turn" ? "on" : ""} onClick={() => { setHolding(false); setView("turn"); }}>Turn</button>
+          <button type="button" className={view === "front" ? "on" : ""} onClick={() => setView("front")}>Front</button>
+          <button type="button" className={view === "side" ? "on" : ""} onClick={() => setView("side")}>Side</button>
+          <button type="button" className={view === "turn" ? "on" : ""} onClick={() => setView("turn")}>Turn</button>
         </fieldset>
         <fieldset>
           <legend>Zoom</legend>

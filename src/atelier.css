@@ -30,15 +30,15 @@
 .atelier-list button.on { background: #f3efe9; color: #141210; padding-left: 8px; }
 .atelier-white .atelier-list button.on { background: #1b1816; color: #f3efe9; }
 .atelier-stage { grid-row: 1; display: grid; place-items: center; min-height: 0; overflow: hidden; touch-action: none; }
-.atelier-stage .turn { width: min(540px, 86%); aspect-ratio: 1; }
+.atelier-stage .turn { width: min(620px, 92%); aspect-ratio: 1; }
 .atelier-stage .turn canvas,
 .atelier-stage .film-frame {
   position: absolute;
   z-index: 1;
   left: 50%;
   top: 48%;
-  width: 88%;
-  height: 88%;
+  width: 96%;
+  height: 96%;
   max-width: none;
   max-height: none;
   object-fit: contain;
@@ -96,7 +96,7 @@
   .atelier-list > p { display: none; }
   .atelier-list button { width: auto; white-space: nowrap; border-bottom: 0; padding: 8px 12px; }
   .atelier-stage { min-height: min(78vw, 440px); }
-  .atelier-stage .turn { width: min(420px, 100%); }
+  .atelier-stage .turn { width: min(460px, 100%); }
   .atelier-info { padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

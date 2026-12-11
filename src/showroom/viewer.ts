@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { paintReel, reelFor, TURN_PERIOD, type Reel } from "../turn/sheets";
 
 export type StudioName = "studio" | "white";
 export type CushionName = "velvet" | "black" | "white";
@@ -11,18 +12,15 @@ type Hooks = {
   onZoom: (value: number) => void;
 };
 
-type Pack = {
-  images: HTMLImageElement[];
-  cols: number;
-  per: number;
-  total: number;
-};
-
 type Shot = "turn" | "front" | "side";
 
 const pose = {
-  position: new THREE.Vector3(0, 1.55, 12.4),
-  look: new THREE.Vector3(0, 1.05, 0),
+  position: new THREE.Vector3(0, 1.74, 13.24),
+  look: new THREE.Vector3(0, 1.2, 0),
+};
+const poseNear = {
+  position: new THREE.Vector3(0, 1.78, 2.35),
+  look: new THREE.Vector3(0, 1.64, 0.16),
 };
 
 const cushionColors: Record<CushionName, { color: string; roughness: number }> = {
@@ -55,15 +53,6 @@ function loadImage(src: string) {
     image.onload = () => resolve(image);
     image.onerror = () => reject(new Error(src));
     image.src = src;
-  });
-}
-
-function loadPack(id: string) {
-  const spec = id === "01" ? { cols: 4, files: ["h00", "h01", "h02"] } : { cols: 8, files: ["s0"] };
-  return Promise.all(spec.files.map((file) => loadImage(`/images/turn/${id}/${file}.webp`))).then((images) => {
-    const frame = images[0].width / spec.cols;
-    const rows = Math.max(1, Math.round(images[0].height / frame));
-    return { images, cols: spec.cols, per: spec.cols * rows, total: spec.cols * rows * images.length };
   });
 }
 
@@ -168,7 +157,7 @@ export class JewelViewer {
   private look = pose.look.clone();
   private desired = new THREE.Vector3();
   private desiredLook = pose.look.clone();
-  private zoom = 0.42;
+  private zoom = 0;
   private auto = true;
   private reduced = false;
   private dragging = false;
@@ -183,13 +172,14 @@ export class JewelViewer {
   private plateCanvas: HTMLCanvasElement;
   private plateCtx: CanvasRenderingContext2D;
   private plateMap: THREE.CanvasTexture;
-  private pack: Pack | null = null;
+  private reel: Reel | null = null;
   private front: HTMLImageElement | null = null;
   private side: HTMLImageElement | null = null;
   private pieceId = "01";
   private shot: Shot = "turn";
   private spin = 4;
   private painted = "";
+  private paintedSpin = Number.NaN;
 
   constructor(canvas: HTMLCanvasElement, private hooks: Hooks) {
     let renderer: THREE.WebGLRenderer;
@@ -276,10 +266,10 @@ export class JewelViewer {
     this.plateMap = new THREE.CanvasTexture(this.plateCanvas);
     this.plateMap.colorSpace = THREE.SRGBColorSpace;
     this.plate = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.28, 1.28),
+      new THREE.PlaneGeometry(1.46, 1.46),
       new THREE.MeshBasicMaterial({ map: this.plateMap, transparent: true, depthWrite: false }),
     );
-    this.plate.position.set(0, 1.05, 0.2);
+    this.plate.position.set(0, 1.2, 0.2);
     this.scene.add(this.plate);
 
     this.applyPose(true);
@@ -289,12 +279,13 @@ export class JewelViewer {
     canvas.addEventListener("pointerdown", this.onDown);
     canvas.addEventListener("pointermove", this.onMove);
     window.addEventListener("pointerup", this.onUp);
+    document.addEventListener("visibilitychange", this.onVis);
     this.raf = requestAnimationFrame(this.frame);
     hooks.onReady();
   }
 
   setPiece(id: string) {
-    if (id === this.pieceId && this.pack) return;
+    if (id === this.pieceId && this.reel) return;
     void this.mountPiece(id);
   }
 
@@ -325,7 +316,7 @@ export class JewelViewer {
   }
 
   reset() {
-    this.zoom = 0.42;
+    this.zoom = 0;
     this.shot = "turn";
     this.spin = 4;
     this.painted = "";
@@ -340,6 +331,10 @@ export class JewelViewer {
 
   setActive(active: boolean) {
     this.active = active;
+    if (active && !this.dead && !this.raf && !document.hidden) {
+      this.last = 0;
+      this.raf = requestAnimationFrame(this.frame);
+    }
   }
 
   resize() {
@@ -359,63 +354,66 @@ export class JewelViewer {
     canvas.removeEventListener("pointerdown", this.onDown);
     canvas.removeEventListener("pointermove", this.onMove);
     window.removeEventListener("pointerup", this.onUp);
+    document.removeEventListener("visibilitychange", this.onVis);
     this.plateMap.dispose();
     disposeTree(this.scene);
     this.envMap.dispose();
     this.renderer.dispose();
   }
 
+  private onVis = () => {
+    if (document.hidden) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      this.last = 0;
+      return;
+    }
+    if (this.active && !this.dead && !this.raf) {
+      this.last = 0;
+      this.raf = requestAnimationFrame(this.frame);
+    }
+  };
+
   private async mountPiece(id: string) {
     this.pieceId = id;
     this.shot = "turn";
+    this.spin = 4;
     this.painted = "";
-    this.pack = null;
-    const [pack, front, side] = await Promise.all([
-      loadPack(id).catch(() => null),
+    this.reel = null;
+    const [reel, front, side] = await Promise.all([
+      reelFor(id).catch(() => null),
       loadImage(stillSrc(id, "front")).catch(() => null),
       loadImage(stillSrc(id, "side")).catch(() => null),
     ]);
     if (this.dead || this.pieceId !== id) return;
-    this.pack = pack;
+    this.reel = reel;
     this.front = front;
     this.side = side;
     this.paint(true);
+    if (this.active && !document.hidden) this.renderer.render(this.scene, this.camera);
   }
 
   private paint(force = false) {
-    const pack = this.pack;
-    let key: string = this.shot;
-    let image: CanvasImageSource | null = null;
-    let sx = 0;
-    let sy = 0;
-    let sw = 0;
-    let sh = 0;
-    if (this.shot === "turn" && pack) {
-      const index = ((Math.floor(this.spin) % pack.total) + pack.total) % pack.total;
-      key = `turn-${index}`;
-      const sheet = pack.images[Math.min(pack.images.length - 1, Math.floor(index / pack.per))];
-      const cell = index % pack.per;
-      const cellW = sheet.width / pack.cols;
-      sx = (cell % pack.cols) * cellW;
-      sy = Math.floor(cell / pack.cols) * cellW;
-      sw = cellW;
-      sh = cellW;
-      image = sheet;
-    } else {
-      image = this.shot === "side" ? this.side : this.front;
-      if (image instanceof HTMLImageElement) {
-        sw = image.naturalWidth;
-        sh = image.naturalHeight;
-      }
-    }
-    if (!image || !sw || !sh || (!force && key === this.painted)) return;
     const size = this.plateCanvas.width;
+    if (this.shot === "turn" && this.reel) {
+      if (!force && this.painted === "turn" && Math.abs(this.spin - this.paintedSpin) < 1e-4) return false;
+      paintReel(this.plateCtx, this.reel, this.spin, size, 1);
+      this.plateMap.needsUpdate = true;
+      this.painted = "turn";
+      this.paintedSpin = this.spin;
+      return true;
+    }
+    const image = this.shot === "side" ? this.side : this.front;
+    if (!(image instanceof HTMLImageElement) || !image.naturalWidth) return false;
+    const key = this.shot;
+    if (!force && key === this.painted) return false;
     this.plateCtx.clearRect(0, 0, size, size);
-    this.plateCtx.drawImage(image, sx, sy, sw, sh, 0, 0, size, size);
+    this.plateCtx.drawImage(image, 0, 0, image.naturalWidth, image.naturalHeight, 0, 0, size, size);
     knockOut(this.plateCtx, size);
-    if (this.shot !== "turn") seatProduct(this.plateCtx, size);
+    seatProduct(this.plateCtx, size);
     this.plateMap.needsUpdate = true;
     this.painted = key;
+    return true;
   }
 
   private hold() {
@@ -430,10 +428,8 @@ export class JewelViewer {
   }
 
   private applyPose(immediate: boolean) {
-    const direction = pose.position.clone().sub(pose.look);
-    const distance = direction.length() * THREE.MathUtils.lerp(1.35, 0.72, this.zoom);
-    this.desired.copy(pose.look).add(direction.normalize().multiplyScalar(distance));
-    this.desiredLook.copy(pose.look);
+    this.desired.lerpVectors(pose.position, poseNear.position, this.zoom);
+    this.desiredLook.lerpVectors(pose.look, poseNear.look, this.zoom);
     if (immediate) {
       this.camera.position.copy(this.desired);
       this.look.copy(this.desiredLook);
@@ -469,17 +465,25 @@ export class JewelViewer {
 
   private frame = () => {
     if (this.dead) return;
+    if (!this.active || document.hidden) {
+      this.raf = 0;
+      this.last = 0;
+      return;
+    }
     this.raf = requestAnimationFrame(this.frame);
     const now = performance.now();
-    const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0;
+    const gap = this.last ? (now - this.last) / 1000 : 0;
+    const dt = gap > 0 && gap < 0.5 ? gap : 0;
     this.last = now;
-    if (!this.active) return;
-    if (this.auto && !this.dragging && this.shot === "turn") this.spin += dt * 8;
-    this.paint();
+    const cycle = this.reel?.cycle || 48;
+    if (this.auto && !this.dragging && this.shot === "turn" && !this.reduced) this.spin += dt * (cycle / TURN_PERIOD);
+    const dirty = this.paint();
     this.applyPose(false);
+    const travel = this.camera.position.distanceTo(this.desired);
     this.camera.position.lerp(this.desired, 0.08);
     this.look.lerp(this.desiredLook, 0.08);
     this.camera.lookAt(this.look);
+    if (!dirty && travel < 0.0015 && !this.dragging) return;
     this.renderer.render(this.scene, this.camera);
   };
 }

@@ -362,8 +362,8 @@ html.white .hero-silk .hero-ring {
   z-index: 2;
   right: 4vw;
   top: 50%;
-  width: min(560px, 46vw);
-  height: min(560px, 46vw);
+  width: min(640px, 52vw);
+  height: min(640px, 52vw);
   margin: 0;
   transform: translateY(-48%);
   animation: hero-fade 1s var(--ease) both;
@@ -958,7 +958,7 @@ html.white .ft-note.bad { color: #8a3b32; }
 @media (min-width: 900px) and (max-width: 1180px) {
   html.white .hero-silk h1 { font-size: 60px; }
   html.white .hero-silk .hero-copy { max-width: min(380px, 42vw); }
-  html.white .hero-silk .hero-ring { width: min(420px, 44vw); height: min(420px, 44vw); right: 2vw; }
+  html.white .hero-silk .hero-ring { width: min(480px, 48vw); height: min(480px, 48vw); right: 2vw; }
   html.white .hero-points li { min-width: 96px; padding: 0 10px; }
   html.white .hero-points span { letter-spacing: 0.1em; }
 }
@@ -977,8 +977,8 @@ html.white .ft-note.bad { color: #8a3b32; }
     order: 1;
     top: auto;
     right: auto;
-    width: min(340px, 78vw);
-    height: min(340px, 78vw);
+    width: min(390px, 84vw);
+    height: min(390px, 84vw);
     margin: calc(var(--hd) + 8px) auto 0;
     transform: none;
     animation: none;
