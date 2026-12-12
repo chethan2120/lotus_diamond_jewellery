@@ -5,8 +5,8 @@
 .rs-enter {
   position: relative;
   min-height: 100svh;
-  display: grid;
-  align-items: end;
+  display: flex;
+  align-items: flex-end;
   overflow: hidden;
   --mx: 32%;
   --my: 28%;
@@ -34,8 +34,9 @@
 .rs-enter-copy {
   position: relative;
   z-index: 1;
-  max-width: 18em;
-  padding: calc(var(--hd) + 48px) 8vw 12vh;
+  width: min(720px, calc(100% - 12vw));
+  padding: calc(var(--hd) + 48px) 0 12vh;
+  margin-left: 8vw;
 }
 .rs-enter-copy p:first-child,
 .rs-form-copy p:first-child,
@@ -53,7 +54,11 @@
   color: #f4efe8;
   font-weight: 500;
 }
-.rs-enter-copy h1 { font-size: clamp(56px, 7vw, 104px); max-width: 8ch; }
+.rs-enter-copy h1 {
+  font-size: clamp(64px, 6.4vw, 108px);
+  max-width: 11em;
+  line-height: 0.92;
+}
 .rs-enter-copy p:last-child,
 .rs-form-copy p:last-child,
 .rs-info > p:nth-of-type(2) {
@@ -125,7 +130,7 @@
   aspect-ratio: auto;
 }
 .rs-stage .turn canvas { width: 100%; height: 100%; }
-.rs-info h2 { font-size: clamp(36px, 4vw, 64px); max-width: 10ch; }
+.rs-info h2 { font-size: clamp(36px, 4vw, 64px); max-width: 12em; }
 .rs-drag {
   position: absolute;
   left: 0;
@@ -160,8 +165,8 @@
 
 @media (max-width: 800px) {
   .rs-enter { min-height: 88svh; align-items: end; }
-  .rs-enter-copy { padding: calc(var(--hd) + 24px) 22px 48px; max-width: none; }
-  .rs-enter-copy h1 { font-size: clamp(48px, 14vw, 72px); }
+  .rs-enter-copy { width: auto; margin: 0; padding: calc(var(--hd) + 24px) 22px 48px; }
+  .rs-enter-copy h1 { font-size: clamp(52px, 12vw, 76px); max-width: none; }
   .rs-sheen { animation-duration: 22s; }
   .rs-form { height: 150vh; }
   .rs-form-sticky,

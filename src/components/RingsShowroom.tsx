@@ -38,7 +38,7 @@ function Entrance() {
       <div className="rs-sheen" aria-hidden="true" />
       <div className="rs-enter-copy">
         <p>Rings</p>
-        <h1 id="rs-h">The Art of Forever</h1>
+        <h1 id="rs-h">The Art<br />of Forever</h1>
         <p>
           An exploration of exceptional craftsmanship, distinctive stones and timeless design. Discover each piece in an
           environment created to reveal its finest details.
