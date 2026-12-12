@@ -29,6 +29,12 @@ function Shell() {
     return () => cancelClose();
   }, []);
   useEffect(() => {
+    document.documentElement.style.overflow = menu ? "hidden" : "";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [menu]);
+  useEffect(() => {
     if (!drop) return;
     const overMenu = (x: number, y: number) => {
       const nav = document.querySelector(".hd-l")?.getBoundingClientRect();
@@ -101,11 +107,13 @@ function Shell() {
       <a className="skip" href="#content">
         Skip to the content
       </a>
-      <header className={`hd ${dark ? "dark" : ""} ${shrunk ? "shrunk" : ""}`}>
+      <header className={`hd ${dark ? "dark" : ""} ${shrunk ? "shrunk" : ""} ${menu ? "open" : ""}`}>
         <div className="hd-glass" aria-hidden="true" />
-        <button className="hd-menu" type="button" aria-expanded={menu} onClick={() => setMenu((value) => !value)}>
-          <span />
-          <span />
+        <button className="hd-menu" type="button" aria-expanded={menu} aria-controls="site-menu" onClick={() => setMenu((value) => !value)}>
+          <i aria-hidden="true">
+            <span />
+            <span />
+          </i>
           <b>{menu ? "Close" : "Menu"}</b>
         </button>
         <nav className="hd-l" aria-label="Collections">
@@ -182,15 +190,15 @@ function Shell() {
         </div>
       </header>
       {menu && (
-        <div className="menu">
+        <div className="menu" id="site-menu">
           <nav aria-label="Menu">
-            <NavLink to="/rings">Rings</NavLink>
-            <NavLink to="/bands">Bands</NavLink>
-            <NavLink to="/earrings">Earrings</NavLink>
-            <NavLink to="/collection">Collection</NavLink>
-            <NavLink to="/certificates">Certificates</NavLink>
-            <NavLink to="/archive">All images</NavLink>
-            <NavLink to="/consult">Private consultation</NavLink>
+            <NavLink to="/rings" onClick={() => setMenu(false)}>Rings</NavLink>
+            <NavLink to="/bands" onClick={() => setMenu(false)}>Bands</NavLink>
+            <NavLink to="/earrings" onClick={() => setMenu(false)}>Earrings</NavLink>
+            <NavLink to="/collection" onClick={() => setMenu(false)}>Collection</NavLink>
+            <NavLink to="/certificates" onClick={() => setMenu(false)}>Certificates</NavLink>
+            <NavLink to="/archive" onClick={() => setMenu(false)}>All images</NavLink>
+            <NavLink to="/consult" onClick={() => setMenu(false)}>Private consultation</NavLink>
           </nav>
         </div>
       )}

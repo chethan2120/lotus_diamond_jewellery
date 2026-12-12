@@ -75,6 +75,7 @@ export function Turntable({
     if (!canvas || !root || !ready) return;
     let raf = 0;
     let last = 0;
+    let shown = -1;
     let alive = true;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -91,10 +92,14 @@ export function Turntable({
       if (!alive) return;
       const reel = reelRef.current;
       const gap = last ? (now - last) / 1000 : 0;
-      const dt = gap > 0 && gap < 0.5 ? gap : 0;
+      const dt = last ? Math.min(gap, 0.25) : 0;
       last = now;
       if (reel && running()) cursor.current = (cursor.current + dt * (reel.cycle / period)) % reel.cycle;
-      paint();
+      const frameNow = reel ? Math.floor(((cursor.current % reel.cycle) + reel.cycle) % reel.cycle) : -1;
+      if (frameNow !== shown) {
+        shown = frameNow;
+        paint();
+      }
       raf = running() ? requestAnimationFrame(tick) : 0;
     };
 

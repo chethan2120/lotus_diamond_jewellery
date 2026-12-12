@@ -138,18 +138,29 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--serif); font-weigh
   background: none;
   color: inherit;
   cursor: pointer;
+  min-height: 44px;
   padding: 8px 0;
 }
+.hd-menu i { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 16px; }
 .hd-menu span { display: block; width: 16px; height: 1px; background: currentColor; }
 .hd-menu b { font: 500 11px/1 var(--sans); letter-spacing: 0.18em; text-transform: uppercase; }
+.hd.open { z-index: 70; }
 
 .menu {
   position: fixed;
   inset: 0;
-  z-index: 39;
+  z-index: 65;
   background: var(--ivory);
   padding: 110px 28px 40px;
   display: flex;
+  animation: menu-in 0.28s var(--ease);
+}
+@keyframes menu-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu { animation: none; }
 }
 .menu nav { display: flex; flex-direction: column; width: min(520px, 100%); }
 .menu a, .menu button {

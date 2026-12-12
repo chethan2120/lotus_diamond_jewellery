@@ -1016,7 +1016,8 @@ html.white .ft-note.bad { color: #8a3b32; }
   html.white .spread figure { width: min(240px, 30vw); }
   html.white .hd { grid-template-columns: 1fr auto 1fr; }
   html.white .hd-brand { grid-column: 2; justify-self: center; }
-  html.white .hd-menu { grid-column: 1; justify-self: start; }
+  html.white .hd-menu { grid-column: 1; justify-self: start; align-self: center; z-index: 2; }
+  html.white .menu { background: #fff; color: #1b1816; }
 }
 @media (max-width: 640px) {
   html.white .tri ul { grid-template-columns: 1fr; }

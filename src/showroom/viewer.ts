@@ -179,7 +179,6 @@ export class JewelViewer {
   private shot: Shot = "turn";
   private spin = 4;
   private painted = "";
-  private paintedSpin = Number.NaN;
 
   constructor(canvas: HTMLCanvasElement, private hooks: Hooks) {
     let renderer: THREE.WebGLRenderer;
@@ -195,7 +194,8 @@ export class JewelViewer {
       throw new Error("webgl");
     }
     this.renderer = renderer;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const narrow = window.matchMedia("(max-width: 760px)").matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrow ? 1.25 : 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -396,11 +396,13 @@ export class JewelViewer {
   private paint(force = false) {
     const size = this.plateCanvas.width;
     if (this.shot === "turn" && this.reel) {
-      if (!force && this.painted === "turn" && Math.abs(this.spin - this.paintedSpin) < 1e-4) return false;
-      paintReel(this.plateCtx, this.reel, this.spin, size, 1);
+      const cycle = Math.max(1, this.reel.cycle);
+      const index = Math.floor(((this.spin % cycle) + cycle) % cycle);
+      const key = `turn-${index}`;
+      if (!force && key === this.painted) return false;
+      paintReel(this.plateCtx, this.reel, index, size, 1);
       this.plateMap.needsUpdate = true;
-      this.painted = "turn";
-      this.paintedSpin = this.spin;
+      this.painted = key;
       return true;
     }
     const image = this.shot === "side" ? this.side : this.front;
@@ -473,7 +475,7 @@ export class JewelViewer {
     this.raf = requestAnimationFrame(this.frame);
     const now = performance.now();
     const gap = this.last ? (now - this.last) / 1000 : 0;
-    const dt = gap > 0 && gap < 0.5 ? gap : 0;
+    const dt = this.last ? Math.min(gap, 0.25) : 0;
     this.last = now;
     const cycle = this.reel?.cycle || 48;
     if (this.auto && !this.dragging && this.shot === "turn" && !this.reduced) this.spin += dt * (cycle / TURN_PERIOD);

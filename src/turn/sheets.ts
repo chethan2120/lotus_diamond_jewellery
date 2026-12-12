@@ -4,8 +4,13 @@ export type Reel = {
   frac: number;
 };
 
-/** Seconds for one full turn. The same pace as the original hero. */
-export const TURN_PERIOD = 8;
+/** Seconds for one full turn of the studio angles. */
+export const TURN_PERIOD = 6;
+
+function bakeEdge(cell: number) {
+  const narrow = window.matchMedia("(max-width: 760px)").matches;
+  return Math.max(2, Math.min(narrow ? 400 : 640, Math.round(cell)));
+}
 
 const bitmapSize = new WeakMap<HTMLCanvasElement, number>();
 
@@ -58,7 +63,7 @@ async function build(pieceId: string, clear: boolean): Promise<Reel> {
   const rows = Math.max(1, Math.round(images[0].height / cell));
   const per = spec.cols * rows;
   const total = per * images.length;
-  const size = Math.max(2, Math.min(640, Math.round(cell)));
+  const size = bakeEdge(cell);
   const inset = Math.min(3, Math.floor(cell / 24));
   const frames: HTMLCanvasElement[] = [];
   for (let index = 0; index < total; index += 1) {
@@ -140,12 +145,17 @@ function seam(frames: HTMLCanvasElement[]) {
   return diff / (n * n) < 6 ? frames.length - 1 : frames.length;
 }
 
+function reelKey(pieceId: string, clear: boolean) {
+  const narrow = window.matchMedia("(max-width: 760px)").matches ? 1 : 0;
+  return `${pieceId}:${clear ? 1 : 0}:${narrow}`;
+}
+
 export function peekReel(pieceId: string, clear = true) {
-  return ready.get(`${pieceId}:${clear ? 1 : 0}`);
+  return ready.get(reelKey(pieceId, clear));
 }
 
 export function reelFor(pieceId: string, clear = true) {
-  const key = `${pieceId}:${clear ? 1 : 0}`;
+  const key = reelKey(pieceId, clear);
   const cached = pending.get(key);
   if (cached) return cached;
   const task = build(pieceId, clear)
@@ -166,10 +176,7 @@ const contexts = new WeakMap<HTMLCanvasElement, CanvasRenderingContext2D>();
 export function paintReel(ctx: CanvasRenderingContext2D, reel: Reel, position: number, size: number, scale = 1) {
   const cycle = Math.max(1, reel.cycle);
   const pos = ((position % cycle) + cycle) % cycle;
-  const index = Math.floor(pos) % cycle;
-  const blend = pos - Math.floor(pos);
-  const frame = reel.frames[index];
-  const after = reel.frames[(index + 1) % cycle];
+  const frame = reel.frames[Math.floor(pos) % cycle];
   if (!frame) return;
   const draw = size * scale;
   const offset = (size - draw) / 2;
@@ -177,23 +184,14 @@ export function paintReel(ctx: CanvasRenderingContext2D, reel: Reel, position: n
   ctx.globalAlpha = 1;
   ctx.clearRect(0, 0, size, size);
   ctx.imageSmoothingEnabled = true;
-  if (blend < 0.001 || !after || after === frame) {
-    ctx.drawImage(frame, offset, offset, draw, draw);
-    return;
-  }
-  ctx.globalAlpha = 1 - blend;
   ctx.drawImage(frame, offset, offset, draw, draw);
-  ctx.globalCompositeOperation = "lighter";
-  ctx.globalAlpha = blend;
-  ctx.drawImage(after, offset, offset, draw, draw);
-  ctx.globalCompositeOperation = "source-over";
-  ctx.globalAlpha = 1;
 }
 
 export function layoutReel(canvas: HTMLCanvasElement, reel: Reel, nativeSize: boolean) {
   const frame = reel.frames[0];
   if (!frame) return 0;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const narrow = window.matchMedia("(max-width: 760px)").matches;
+  const dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
   let px = frame.width;
   if (nativeSize) {
     const css = Math.max(1, Math.round(frame.width / dpr));
@@ -205,7 +203,8 @@ export function layoutReel(canvas: HTMLCanvasElement, reel: Reel, nativeSize: bo
     const rect = canvas.getBoundingClientRect();
     const css = Math.round(Math.min(rect.width, rect.height) || canvas.clientWidth);
     if (css < 2) return bitmapSize.get(canvas) ?? 0;
-    px = Math.min(frame.width, Math.max(1, Math.round(css * dpr)));
+    const cap = narrow ? 400 : frame.width;
+    px = Math.min(frame.width, cap, Math.max(1, Math.round(css * dpr)));
     if (canvas.style.width) {
       canvas.style.width = "";
       canvas.style.height = "";
