@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import RunwayLookbook, { type RunwayLook } from "../components/ui/runway-lookbook";
+import { RingsShowroom } from "../components/RingsShowroom";
 import { Showroom } from "../components/Showroom";
 import { pieces, waLink, type Piece } from "../data";
 
@@ -96,6 +97,7 @@ export function CollectionShowroom() {
 }
 
 export function CollectionPage({ which }: { which: "rings" | "bands" | "earrings" }) {
+  if (which === "rings") return <RingsShowroom />;
   const page = pages[which];
   const items = pieces.filter((piece) => piece.type === (which === "earrings" ? "earring" : which === "bands" ? "band" : "ring"));
 
