@@ -197,7 +197,6 @@ function Shell() {
             <NavLink to="/earrings" onClick={() => setMenu(false)}>Earrings</NavLink>
             <NavLink to="/collection" onClick={() => setMenu(false)}>Collection</NavLink>
             <NavLink to="/certificates" onClick={() => setMenu(false)}>Certificates</NavLink>
-            <NavLink to="/archive" onClick={() => setMenu(false)}>All images</NavLink>
             <NavLink to="/consult" onClick={() => setMenu(false)}>Private consultation</NavLink>
           </nav>
         </div>
