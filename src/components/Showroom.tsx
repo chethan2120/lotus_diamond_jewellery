@@ -201,9 +201,31 @@ export function Showroom() {
         </div>
       </div>
 
-      <button className="room-toggle" type="button" onClick={() => setMenu((value) => !value)}>
-        {menu ? "Close" : "Pieces"}
-      </button>
+      <div className="room-filters">
+        <label>
+          <span className="sr">Category</span>
+          <select aria-label="Category" value={group} onChange={(event) => chooseGroup(event.target.value as Group)}>
+            {groups.map((item) => (
+              <option key={item} value={item}>{item}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="sr">Piece</span>
+          <select
+            aria-label="Piece"
+            value={piece.id}
+            onChange={(event) => {
+              const next = listed.find((item) => item.id === event.target.value);
+              if (next) setPiece(next);
+            }}
+          >
+            {listed.map((item) => (
+              <option key={item.id} value={item.id}>{item.name}</option>
+            ))}
+          </select>
+        </label>
+      </div>
     </section>
   );
 }

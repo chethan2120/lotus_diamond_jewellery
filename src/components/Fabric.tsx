@@ -137,8 +137,8 @@ export function Fabric({ desktop, mobile, poster, className }: Props) {
         <img src={poster} alt="" />
       ) : (
         <>
-          <video ref={aRef} src={src} poster={poster} muted playsInline preload="auto" onError={() => setFailed(true)} />
-          <video ref={bRef} src={src} poster={poster} muted playsInline preload="auto" />
+          <video ref={aRef} src={src} poster={poster} muted playsInline preload="metadata" onError={() => setFailed(true)} />
+          <video ref={bRef} src={src} poster={poster} muted playsInline preload="none" />
         </>
       )}
     </div>

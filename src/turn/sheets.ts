@@ -1,7 +1,8 @@
 export type Reel = {
-  frames: HTMLCanvasElement[];
+  frames: Array<HTMLCanvasElement | undefined>;
   cycle: number;
   frac: number;
+  baked: number;
 };
 
 /** Seconds for one full turn of the studio angles. */
@@ -56,7 +57,29 @@ function remember(key: string, reel: Reel) {
   }
 }
 
-async function build(pieceId: string, clear: boolean): Promise<Reel> {
+function cutFrame(sheet: HTMLImageElement, local: number, cols: number, size: number, inset: number, clear: boolean) {
+  const fw = sheet.width / cols;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return undefined;
+  ctx.drawImage(
+    sheet,
+    (local % cols) * fw + inset,
+    Math.floor(local / cols) * fw + inset,
+    Math.max(1, fw - inset * 2),
+    Math.max(1, fw - inset * 2),
+    0,
+    0,
+    size,
+    size,
+  );
+  if (clear) knockOut(ctx, size);
+  return canvas;
+}
+
+async function build(pieceId: string, clear: boolean, publish: (reel: Reel) => void) {
   const spec = pieceId === "01" ? { cols: 4, files: ["h00", "h01", "h02"] } : { cols: 8, files: ["s0"] };
   const images = await Promise.all(spec.files.map((file) => loadImage(`/images/turn/${pieceId}/${file}.webp`)));
   const cell = images[0].width / spec.cols;
@@ -65,34 +88,19 @@ async function build(pieceId: string, clear: boolean): Promise<Reel> {
   const total = per * images.length;
   const size = bakeEdge(cell);
   const inset = Math.min(3, Math.floor(cell / 24));
-  const frames: HTMLCanvasElement[] = [];
+  const frames: Array<HTMLCanvasElement | undefined> = new Array(total);
+  const reel: Reel = { frames, cycle: total, frac: 0.82, baked: 0 };
   for (let index = 0; index < total; index += 1) {
     const sheet = images[Math.min(images.length - 1, Math.floor(index / per))];
-    const local = index % per;
-    const fw = sheet.width / spec.cols;
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx) continue;
-    ctx.drawImage(
-      sheet,
-      (local % spec.cols) * fw + inset,
-      Math.floor(local / spec.cols) * fw + inset,
-      Math.max(1, fw - inset * 2),
-      Math.max(1, fw - inset * 2),
-      0,
-      0,
-      size,
-      size,
-    );
-    if (clear) knockOut(ctx, size);
-    frames.push(canvas);
-    if (index % 3 === 2) await yieldFrame();
+    frames[index] = cutFrame(sheet, index % per, spec.cols, size, inset, clear);
+    reel.baked = index + 1;
+    publish(reel);
+    await yieldFrame();
   }
-  const frac = measure(frames);
-  const cycle = seam(frames);
-  return { frames, cycle, frac };
+  const readyFrames = frames.filter((frame): frame is HTMLCanvasElement => Boolean(frame));
+  reel.frac = measure(readyFrames);
+  reel.cycle = seam(readyFrames);
+  publish(reel);
 }
 
 function measure(frames: HTMLCanvasElement[]) {
@@ -158,16 +166,24 @@ export function reelFor(pieceId: string, clear = true) {
   const key = reelKey(pieceId, clear);
   const cached = pending.get(key);
   if (cached) return cached;
-  const task = build(pieceId, clear)
-    .then((reel) => {
-      remember(key, reel);
-      return reel;
-    })
-    .catch((error) => {
-      pending.delete(key);
-      throw error;
-    });
+  let opened = false;
+  let resolveReel: (reel: Reel) => void = () => undefined;
+  let rejectReel: (error: unknown) => void = () => undefined;
+  const task = new Promise<Reel>((resolve, reject) => {
+    resolveReel = resolve;
+    rejectReel = reject;
+  });
   pending.set(key, task);
+  void build(pieceId, clear, (reel) => {
+    remember(key, reel);
+    if (!opened) {
+      opened = true;
+      resolveReel(reel);
+    }
+  }).catch((error) => {
+    pending.delete(key);
+    if (!opened) rejectReel(error);
+  });
   return task;
 }
 
@@ -176,7 +192,8 @@ const contexts = new WeakMap<HTMLCanvasElement, CanvasRenderingContext2D>();
 export function paintReel(ctx: CanvasRenderingContext2D, reel: Reel, position: number, size: number, scale = 1) {
   const cycle = Math.max(1, reel.cycle);
   const pos = ((position % cycle) + cycle) % cycle;
-  const frame = reel.frames[Math.floor(pos) % cycle];
+  const index = Math.floor(pos) % cycle;
+  const frame = reel.frames[index] ?? reel.frames.find((item) => item);
   if (!frame) return;
   const draw = size * scale;
   const offset = (size - draw) / 2;

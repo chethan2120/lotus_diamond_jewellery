@@ -110,8 +110,8 @@ function Selected() {
               <li className="pc" key={piece.id}>
                 <Link to={`/piece/${piece.id}`}>
                   <span className="pc-img">
-                    <img className="pc-a" src={piece.hero} alt={piece.name} />
-                    <img className="pc-b" src={piece.side} alt="" />
+                    <img className="pc-a" src={piece.hero} alt={piece.name} loading="lazy" decoding="async" />
+                    <img className="pc-b" src={piece.side} alt="" loading="lazy" decoding="async" />
                   </span>
                   <span className="pc-t">{piece.name}</span>
                   <span className="pc-s">{piece.kind}</span>
@@ -162,7 +162,7 @@ function Drops() {
         <div className="push-media">
           <picture>
             <source media="(max-width: 899px)" srcSet="/images/pieces/07-side.webp" />
-            <img src="/images/banners/banner-earrings-1500.webp" alt="Yellow pear drop earrings" />
+            <img src="/images/banners/banner-earrings-1500.webp" alt="Yellow pear drop earrings" loading="lazy" decoding="async" />
           </picture>
         </div>
         <div className="push-text">
@@ -225,7 +225,7 @@ function BandSpread() {
         <div className="spread-row">
           {bandFrames.map((item) => (
             <figure key={item.src}>
-              <img src={item.src} alt={item.alt} />
+              <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
             </figure>
           ))}
         </div>
@@ -344,7 +344,7 @@ export function Home() {
 
       <section className="duo" id="consult" aria-labelledby="duo-h">
         <div className="duo-media">
-          <img src="/images/banners/banner-bridal43-1500.webp" alt="An oval halo bridal set, a rose gold square solitaire and a cluster ring" />
+          <img src="/images/banners/banner-bridal43-1500.webp" alt="An oval halo bridal set, a rose gold square solitaire and a cluster ring" loading="lazy" decoding="async" />
         </div>
         <div className="duo-text">
           <h2 id="duo-h">The Private Consultation</h2>

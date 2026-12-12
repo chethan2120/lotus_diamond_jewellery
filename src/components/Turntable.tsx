@@ -76,6 +76,7 @@ export function Turntable({
     let raf = 0;
     let last = 0;
     let shown = -1;
+    let shownBaked = -1;
     let alive = true;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -96,8 +97,10 @@ export function Turntable({
       last = now;
       if (reel && running()) cursor.current = (cursor.current + dt * (reel.cycle / period)) % reel.cycle;
       const frameNow = reel ? Math.floor(((cursor.current % reel.cycle) + reel.cycle) % reel.cycle) : -1;
-      if (frameNow !== shown) {
+      const baked = reel?.baked ?? 0;
+      if (frameNow !== shown || baked !== shownBaked) {
         shown = frameNow;
+        shownBaked = baked;
         paint();
       }
       raf = running() ? requestAnimationFrame(tick) : 0;

@@ -207,7 +207,7 @@
   accent-color: #e8dccb;
   pointer-events: none;
 }
-.room-toggle { display: none; }
+.room-toggle, .room-filters { display: none; }
 
 .room-light { background: #f6f1ea; color: #1c1916; }
 .room-light .room-nav > p,
@@ -245,23 +245,32 @@
   }
   .room-nav.open { display: flex; }
   .room-groups { flex-direction: row; flex-wrap: wrap; margin: 16px 0; }
-  .room-toggle {
-    display: inline-flex;
+  .room-filters {
+    display: flex;
     position: absolute;
     z-index: 2;
     top: calc(var(--hd) + 12px);
-    left: 16px;
+    left: 12px;
+    right: 12px;
+    gap: 8px;
+  }
+  .room-filters label { flex: 1; min-width: 0; }
+  .room-filters select {
+    width: 100%;
     border: 1px solid rgba(232, 220, 200, 0.4);
     border-radius: 999px;
-    background: rgba(12, 10, 9, 0.45);
+    background: rgba(12, 10, 9, 0.55);
     color: #f6f1ea;
-    padding: 8px 14px;
-    letter-spacing: 0.16em;
+    padding: 8px 28px 8px 14px;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     font: 500 11px/1 var(--sans);
-    cursor: pointer;
   }
-  .room-light .room-toggle { color: #1c1916; border-color: rgba(28, 25, 22, 0.3); background: rgba(246, 241, 234, 0.72); }
+  .room-light .room-filters select {
+    color: #1c1916;
+    border-color: rgba(28, 25, 22, 0.3);
+    background: rgba(246, 241, 234, 0.82);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .room-stage canvas { cursor: grab; }

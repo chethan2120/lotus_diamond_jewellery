@@ -398,7 +398,7 @@ export class JewelViewer {
     if (this.shot === "turn" && this.reel) {
       const cycle = Math.max(1, this.reel.cycle);
       const index = Math.floor(((this.spin % cycle) + cycle) % cycle);
-      const key = `turn-${index}`;
+      const key = this.reel.frames[index] ? `turn-${index}` : `wait-${index}-${this.reel.baked}`;
       if (!force && key === this.painted) return false;
       paintReel(this.plateCtx, this.reel, index, size, 1);
       this.plateMap.needsUpdate = true;
